@@ -241,6 +241,8 @@ How to run, build and lay out the code: [docs/develop.md](docs/develop.md).
   sync-shared calls a copy hand-edited though it equals HEAD's lib file, refresh `lib/.last/<file>` from `git show HEAD:lib/<file>` (and `lib/.last/core/<file>` from `git show HEAD:core/<file>`). On the dev Mac the command guard (dcg) blocks a shell redirect onto a home or `$VAR` path: write to a literal /tmp path and `cp -f`, use python's open(), or extract one file with git archive piped to tar. The add-ons' switches and how they work: [docs/addons.md](docs/addons.md).
 - Changes panel bugs: first check which mod the live layout's 'changes' block runs (~/.config/herdr-app/layouts/shepherdr.json);
   herdr-annotator's installer swaps it to 'annotator'.
+- Herdr's window logs (console.log from mods) are not in ~/.local/state/herdr/gpui/logs on the dev Mac (last written Nov 9);
+  `herdr-app status` shows only current errors. (from SHEP-121)
 - Mod names, the layout's node ids and `keys.json` contexts are what people's state and keys hang on: change them
   with care and say so in your done summary.
 
