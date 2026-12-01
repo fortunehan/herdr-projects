@@ -26,6 +26,7 @@ import { endAgent, agentTitle } from "./core/menus.js";
 import { CODE_VIEW, codeOfPane, baseName } from "./code-tabs.js";
 // Open in VS Code, iTerm2, Finder and Xcode run the task view's commands (core/open-editor.js).
 import { APPS, openFolder, title as openTitle } from "./core/open-editor.js";
+import { settleOr } from "./wait.js";
 
 const CHAT = "chat";
 const LABEL = "herdr.chat";
@@ -139,7 +140,7 @@ export default class Pane extends View {
       let cmd = null;
       for (;;) {
         cmd ??= nextCommand();
-        const c = await Promise.race([cmd, cx.sleep(5000)]);
+        const c = await settleOr(cmd, cx.sleep(5000));
         if (c === undefined) continue;
         cmd = null;
         const self = this.me();

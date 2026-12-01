@@ -42,6 +42,7 @@ import { exec, appHome, home, focused, shared, setShared, watchFolder, readTextF
 import { terminals, agents, panes, spaces } from "./live.js";
 import { chatPane } from "./core/spaces.js";
 import { spaceTaskCounts } from "./core/task-counts.js";
+import { settleOr } from "./wait.js";
 
 const CLI = () => `${appHome()}/mods/tasks/bin/herdr-task`;
 export const ASKS = () => `${appHome()}/data/chat-asks`;
@@ -88,7 +89,7 @@ export function startInbox(cx) {
       await flags().catch(() => {});
       await readAsks().catch(() => {});
       watch ??= watchFolder(`${ASKS()}/req`).catch(() => null).finally(() => { watch = null; });
-      await Promise.race([watch, cx.sleep(4000)]);
+      await settleOr(watch, cx.sleep(4000));
     }
   });
   cx.spawn(async () => { await readTasks().catch(() => {}); });

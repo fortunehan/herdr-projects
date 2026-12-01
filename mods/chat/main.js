@@ -95,6 +95,7 @@ import { on as addonOn } from "./addons.js";
 import { note } from "./usage.js";
 import { reviews, reviewTick, reviewRecords, openReviewReport } from "./reviews.js";
 import { finished as reviewFinished } from "./core/changes-review.js";
+import { settleOr } from "./wait.js";
 
 // Messages a page of history holds: the newest page first, earlier ones as the person scrolls up.
 const PAGE = 200;
@@ -299,7 +300,7 @@ export default class Chat extends View {
         let cmd = null;
         for (;;) {
           cmd ??= nextCommand();
-          const c = await Promise.race([cmd, cx.sleep(5000)]);
+          const c = await settleOr(cmd, cx.sleep(5000));
           if (c === undefined) continue;
           cmd = null;
           if (c === "focus") run("pane.go", { direction: "down" });
@@ -596,7 +597,7 @@ export default class Chat extends View {
       let cmd = null;
       for (;;) {
         cmd ??= nextCommand();
-        const c = await Promise.race([cmd, cx.sleep(5000)]);
+        const c = await settleOr(cmd, cx.sleep(5000));
         if (c === undefined) continue;
         cmd = null;
         // From the shell: data/chat-sendreq.json = { pane, text, files? }, then `herdr-app do
@@ -763,7 +764,7 @@ export default class Chat extends View {
       await this.readAsks(cx);
       // One watch at a time, as for the log.
       this.askWatch ??= watchFolder(`${this.askDir}/req`).finally(() => { this.askWatch = null; });
-      await Promise.race([this.askWatch, cx.sleep(5000)]);
+      await settleOr(this.askWatch, cx.sleep(5000));
     }
   }
 
@@ -1487,7 +1488,7 @@ export default class Chat extends View {
         const dir = this.path.slice(0, this.path.lastIndexOf("/"));
         // One watch at a time: the folder may stay quiet for hours.
         if (this.watching?.dir !== dir) this.watching = { dir, next: watchFolder(dir).finally(() => { this.watching = null; }) };
-        await Promise.race([this.watching.next, cx.sleep(4000)]);
+        await settleOr(this.watching.next, cx.sleep(4000));
       } else {
         await cx.sleep(working ? 1500 : 4000);
       }
@@ -2912,7 +2913,7 @@ export default class Chat extends View {
       const woke = this.callWatch.next;
       this.callWhere();
       await this.callNav();
-      await Promise.race([woke, cx.sleep(1000)]);
+      await settleOr(woke, cx.sleep(1000));
     }
   }
 

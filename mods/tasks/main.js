@@ -37,6 +37,7 @@ import { detach, settle } from "./core/pending.js";
 import { dirs } from "./dirs.js";
 import { TEXT, H, RADIUS, red, green, amber, toast } from "./ui.js";
 import { followSpace, switched } from "./core/thread-space.js";
+import { settleOr } from "./wait.js";
 
 const CLI = () => `${appHome()}/mods/tasks/bin/herdr-task`;
 const DONE_SHOWN = 5; // Done rows a group shows before "Show N more"
@@ -130,7 +131,7 @@ export default class Tasks extends View {
       let cmd = null;
       for (;;) {
         cmd ??= nextCommand();
-        const c = await Promise.race([cmd, cx.sleep(5000)]);
+        const c = await settleOr(cmd, cx.sleep(5000));
         if (c === undefined) continue;
         cmd = null;
         if (c === "search") this.query.focus();
@@ -166,7 +167,7 @@ export default class Tasks extends View {
       for (;;) {
         // At most 5 s per wait, as the commands above.
         w ??= watchFolder(dirs().tasks).then(() => true, () => false);
-        const got = await Promise.race([w, cx.sleep(5000).then(() => "wait")]);
+        const got = await settleOr(w, cx.sleep(5000).then(() => "wait"));
         if (got === "wait") continue;
         w = null;
         if (got) await this.load(cx, null);
