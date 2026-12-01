@@ -16,6 +16,7 @@ import { SWITCH_AGENT } from "./core/menus.js";
 // The instructions view's words (its note per role, Saved., Done): core/settings.js (the web app's editor reads the same).
 import { INSTRUCTIONS } from "./core/settings.js";
 import { dialogKeys } from "./keyholder.js";
+import { settleOr } from "./wait.js";
 
 // The instructions view edits props.file (default: the assistant template); props.role picks its note.
 // Panes saved before the roles became templates name the old files: they open the templates.
@@ -52,7 +53,7 @@ export default class Coordinator extends View {
         for (;;) {
           // At most 5 s per wait, so a reload's old build ends at its next cx use.
           w ??= watchFolder(DIR());
-          const changed = await Promise.race([w, cx.sleep(5000)]);
+          const changed = await settleOr(w, cx.sleep(5000));
           if (!changed) continue;
           w = null;
           if (!changed.some((p) => p === FILE() || p === DIR()) || this.pending) continue;

@@ -20,6 +20,7 @@ import { toast, plainError, TEXT, RADIUS } from "./ui.js";
 import { holdKeys } from "./keyholder.js";
 import { dirs } from "./dirs.js";
 import { translateOn, toggleArtifact, stateOf as translation, watchRetries, isRecipe } from "./artifact-translate.js";
+import { settleOr } from "./wait.js";
 
 const ICON = "mods/artifacts/artifacts.svg";
 const modOf = (machine, id) => (machine ? `art-${machine.replace(/[^A-Za-z0-9_-]+/g, "-")}-${id}` : `art-${id}`);
@@ -94,7 +95,7 @@ export default class Artifacts extends View {
         for (;;) {
           // At most 5 s per wait, so a reload's old build ends at its next cx use.
           w ??= watchFolder(dirs().artifacts).then(() => true);
-          if (!(await Promise.race([w, cx.sleep(5000)]))) continue;
+          if (!(await settleOr(w, cx.sleep(5000)))) continue;
           w = null;
           if (!this.ctx?.machine) await this.load(cx);
         }

@@ -34,6 +34,7 @@ import { spaceName, gitTail, tilde, sharedNames, inOrder, withOrder, machinesInO
 import { coordinatorTab } from "./coordinator.js";
 import { WORKTREE_RE, SH } from "./core/paths.js";
 import { dirsReady } from "./dirs.js";
+import { settleOr } from "./wait.js";
 
 const POPUPS = { add: Menu, space: Menu, section: Menu, icon: IconPicker, rename: Rename, machine: MachinePopup };
 
@@ -378,7 +379,7 @@ export default class Spaces extends View {
         while (this.watching.has(repo)) {
           // At most 5 s per wait, so a reload's old build ends at its next cx use.
           w ??= watchFolder(repo).then(() => true);
-          if (!(await Promise.race([w, cx.sleep(5000)]))) continue;
+          if (!(await settleOr(w, cx.sleep(5000)))) continue;
           w = null;
           const mine = JSON.stringify([null, repo]);
           if (this.watching.has(repo)) this.refreshGit(Object.keys(this.git).filter((k) => this.git[k]?.repo === mine), cx);

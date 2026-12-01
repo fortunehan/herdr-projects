@@ -17,6 +17,7 @@ import { inRender } from "./live.js";
 import { composeTarget } from "./core/chat-focus.js";
 import { dirsReady } from "./dirs.js";
 import { reviewSweep, reviewLauncher } from "./reviews.js";
+import { settleOr } from "./wait.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -105,7 +106,7 @@ export default class Tabs extends View {
       let cmd = null;
       for (;;) {
         cmd ??= nextCommand();
-        const c = await Promise.race([cmd, cx.sleep(5000)]);
+        const c = await settleOr(cmd, cx.sleep(5000));
         if (c === undefined) continue;
         cmd = null;
         if (c.startsWith("review-open:")) {

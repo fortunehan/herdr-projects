@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { ReviewLaunchBridge, REVIEW_COMMAND, REVIEW_BRIDGE, REVIEW_RESULTS, launchTarget } from "./review-launch.js";
 import { ChangesReview, sourceKey, DEFAULT_MODEL } from "./changes-review.js";
 import { targetKey } from "./review-target.js";
+import { settleOr } from "../lib/wait.js";
 
 const head = "a".repeat(40), baseline = "b".repeat(40);
 const source = { address: "t-source", conversation: "source-conversation", pid: 42, root: "/checkout/worktree", kind: "codex", task: "TEST-1" };
@@ -50,7 +51,7 @@ test("native mod command routing reaches the bridge without consulting focused s
   const received = [], pending = new Promise(() => {});
   let next = command(request());
   const deps = { View: class {}, reviewLauncher: () => ({ announce: () => {}, handle: async (c) => received.push(c) }),
-    sweep: () => {}, watchService: () => {}, startBridge: () => {}, startTick: () => {}, startInbox: () => {}, watchViews: () => {},
+    settleOr, sweep: () => {}, watchService: () => {}, startBridge: () => {}, startTick: () => {}, startInbox: () => {}, watchViews: () => {},
     dirsReady: () => pending, nextCommand: () => { const c = next; next = null; return c ? Promise.resolve(c) : pending; },
     localStorage: { getItem: () => null }, focused: () => { throw new Error("Must not read focus for a launch command"); },
     spaces: () => { throw new Error("Must not resolve a launch from the active space"); } };
@@ -58,7 +59,7 @@ test("native mod command routing reaches the bridge without consulting focused s
   const Tabs = new Function(...Object.keys(deps), code + "\nreturn Tabs;")(...Object.values(deps));
   const cx = { timer: { every: () => {} }, sleep: () => pending, spawn: (fn) => fn(cx) };
   new Tabs().init({}, cx);
-  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
   expect(received).toEqual([command(request())]);
 });
 
